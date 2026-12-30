@@ -5,6 +5,7 @@ import flixel.effects.FlxFlicker;
 import lime.app.Application;
 import states.editors.MasterEditorMenu;
 import options.OptionsState;
+import openfl.system.System;
 
 class MainMenuState extends MusicBeatState
 {
@@ -29,12 +30,15 @@ class MainMenuState extends MusicBeatState
 
 	var webButton:FlxSprite;
 	var selectedSomethin:Bool = false;
-	var buttonFont:String = "vcr.ttf";
+	var buttonFont:String = "AmaticSC-Regular.ttf";
 
 	// Элементы верхней правой панели
 	var timeText:FlxText;
 	var beansText:FlxText;
 	var beanIcon:FlxSprite;
+
+	// Таймер для редкого обновления текста времени (12 раз в секунду)
+	var timeUpdateTimer:Float = 0;
 
 	override function create()
 	{
@@ -51,20 +55,19 @@ class MainMenuState extends MusicBeatState
 
 		persistentUpdate = persistentDraw = true;
 
-		// Инициализация сохранения для бобов и времени, если запускается впервые
 		if (FlxG.save.data.beans == null) FlxG.save.data.beans = 0;
 		if (FlxG.save.data.playTime == null) FlxG.save.data.playTime = 0.0;
 
-		// 1. ТРЁХСЛОЙНЫЙ ПАРАЛЛАКС-КОСМОС В ИЛЛЮМИНАТОРЕ
-		var starsBack:FlxBackdrop = new FlxBackdrop(Paths.image('mainmenu/stars_back'));
+		// 1. ТРЁХСЛОЙНЫЙ ПАРАЛЛАКС-КОСМОС В ИЛЛЮМИНАТОРЕ (повтор только по X для экономии памяти)
+		var starsBack:FlxBackdrop = new FlxBackdrop(Paths.image('mainmenu/stars_back'), X);
 		starsBack.velocity.set(-10, 0);
 		add(starsBack);
 
-		var starsMid:FlxBackdrop = new FlxBackdrop(Paths.image('mainmenu/stars_mid'));
+		var starsMid:FlxBackdrop = new FlxBackdrop(Paths.image('mainmenu/stars_mid'), X);
 		starsMid.velocity.set(-22, 0);
 		add(starsMid);
 
-		var starsFront:FlxBackdrop = new FlxBackdrop(Paths.image('mainmenu/stars_front'));
+		var starsFront:FlxBackdrop = new FlxBackdrop(Paths.image('mainmenu/stars_front'), X);
 		starsFront.velocity.set(-40, 0);
 		add(starsFront);
 
@@ -75,18 +78,18 @@ class MainMenuState extends MusicBeatState
 		bgPanel.antialiasing = ClientPrefs.data.antialiasing;
 		add(bgPanel);
 
-		// 3. ВЕРХНЯЯ ПРАВАЯ ПЛАШКА: ВРЕМЯ В ИГРЕ И БОБЫ
-		timeText = new FlxText(625, 118, 350, "TIME: 00:00:00", 24);
-		timeText.setFormat(Paths.font(buttonFont), 24, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		// 3. ВЕРХНЯЯ ПРАВАЯ ПЛАШКА: ВРЕМЯ В ИГРЕ И ВАЛЮТА (по центру плашки)
+		timeText = new FlxText(635, 136, 350, "TIME: " + formatPlayTime(FlxG.save.data.playTime), 36);
+		timeText.setFormat(Paths.font(buttonFont), 36, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		timeText.borderSize = 2;
 		add(timeText);
 
-		beanIcon = new FlxSprite(990, 108).loadGraphic(Paths.image('mainmenu/bean'));
+		beanIcon = new FlxSprite(965, 122).loadGraphic(Paths.image('mainmenu/bean'));
 		beanIcon.antialiasing = ClientPrefs.data.antialiasing;
 		add(beanIcon);
 
-		beansText = new FlxText(1050, 118, 170, Std.string(FlxG.save.data.beans), 26);
-		beansText.setFormat(Paths.font(buttonFont), 26, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		beansText = new FlxText(1035, 136, 160, Std.string(FlxG.save.data.beans), 38);
+		beansText.setFormat(Paths.font(buttonFont), 38, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		beansText.borderSize = 2;
 		add(beansText);
 
@@ -124,8 +127,8 @@ class MainMenuState extends MusicBeatState
 			btn.ID = i;
 			menuItems.add(btn);
 
-			var label:FlxText = new FlxText(posX, posY, btn.width, buttonLabels[i], 24);
-			label.setFormat(Paths.font(buttonFont), 24, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			var label:FlxText = new FlxText(posX, posY, btn.width, buttonLabels[i], 36);
+			label.setFormat(Paths.font(buttonFont), 36, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 			label.borderSize = 2;
 			label.y = posY + (btn.height - label.height) / 2;
 			label.ID = i;
@@ -155,8 +158,15 @@ class MainMenuState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
-		// Обновление текста таймера (само время уже считается в MusicBeatState)
-		timeText.text = "TIME: " + formatPlayTime(FlxG.save.data.playTime);
+		// Проверка и обновление таймера 12 раз в секунду
+		timeUpdateTimer += elapsed;
+		if (timeUpdateTimer >= (1.0 / 12.0))
+		{
+			timeUpdateTimer = 0;
+			var newTimeStr:String = "TIME: " + formatPlayTime(FlxG.save.data.playTime);
+			if (timeText.text != newTimeStr)
+				timeText.text = newTimeStr;
+		}
 
 		if (FlxG.sound.music.volume < 0.8)
 			FlxG.sound.music.volume = Math.min(FlxG.sound.music.volume + 0.5 * elapsed, 0.8);
@@ -202,7 +212,7 @@ class MainMenuState extends MusicBeatState
 
 			if (controls.BACK)
 			{
-				FlxG.save.flush(); // Сохраняем время перед выходом
+				FlxG.save.flush();
 				selectedSomethin = true;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
 				MusicBeatState.switchState(new TitleState());
@@ -223,7 +233,6 @@ class MainMenuState extends MusicBeatState
 		super.update(elapsed);
 	}
 
-	// Перевод секунд в формат ЧЧ:ММ:СС
 	function formatPlayTime(totalSeconds:Float):String
 	{
 		var secs:Int = Math.floor(totalSeconds);
@@ -240,7 +249,7 @@ class MainMenuState extends MusicBeatState
 
 	function selectCurrentItem()
 	{
-		FlxG.save.flush(); // Сохраняем время перед переходом в другой экран
+		FlxG.save.flush();
 		FlxG.sound.play(Paths.sound('confirmMenu'));
 		selectedSomethin = true;
 
@@ -306,5 +315,11 @@ class MainMenuState extends MusicBeatState
 				txt.scale.set(1.0, 1.0);
 			}
 		}
+	}
+
+	override function destroy()
+	{
+		super.destroy();
+		System.gc();
 	}
 }
