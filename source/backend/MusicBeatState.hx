@@ -143,6 +143,11 @@ class MusicBeatState extends FlxState
 		//everyStep();
 		var oldStep:Int = curStep;
 		timePassedOnState += elapsed;
+		if (FlxG.save.data != null)
+		{
+			if (FlxG.save.data.playTime == null) FlxG.save.data.playTime = 0.0;
+			FlxG.save.data.playTime += elapsed;
+		}
 
 		updateCurStep();
 		updateBeat();
