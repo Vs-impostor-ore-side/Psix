@@ -31,6 +31,11 @@ class MainMenuState extends MusicBeatState
 	var selectedSomethin:Bool = false;
 	var buttonFont:String = "vcr.ttf";
 
+	// Элементы верхней правой панели
+	var timeText:FlxText;
+	var beansText:FlxText;
+	var beanIcon:FlxSprite;
+
 	override function create()
 	{
 		super.create();
@@ -45,6 +50,10 @@ class MainMenuState extends MusicBeatState
 		#end
 
 		persistentUpdate = persistentDraw = true;
+
+		// Инициализация сохранения для бобов и времени, если запускается впервые
+		if (FlxG.save.data.beans == null) FlxG.save.data.beans = 0;
+		if (FlxG.save.data.playTime == null) FlxG.save.data.playTime = 0.0;
 
 		// 1. ТРЁХСЛОЙНЫЙ ПАРАЛЛАКС-КОСМОС В ИЛЛЮМИНАТОРЕ
 		var starsBack:FlxBackdrop = new FlxBackdrop(Paths.image('mainmenu/stars_back'));
@@ -66,17 +75,32 @@ class MainMenuState extends MusicBeatState
 		bgPanel.antialiasing = ClientPrefs.data.antialiasing;
 		add(bgPanel);
 
-		// 3. КНОПКИ И ТЕКСТ НА НИХ
+		// 3. ВЕРХНЯЯ ПРАВАЯ ПЛАШКА: ВРЕМЯ В ИГРЕ И БОБЫ
+		timeText = new FlxText(625, 118, 350, "TIME: 00:00:00", 24);
+		timeText.setFormat(Paths.font(buttonFont), 24, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		timeText.borderSize = 2;
+		add(timeText);
+
+		beanIcon = new FlxSprite(990, 108).loadGraphic(Paths.image('mainmenu/bean'));
+		beanIcon.antialiasing = ClientPrefs.data.antialiasing;
+		add(beanIcon);
+
+		beansText = new FlxText(1050, 118, 170, Std.string(FlxG.save.data.beans), 26);
+		beansText.setFormat(Paths.font(buttonFont), 26, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		beansText.borderSize = 2;
+		add(beansText);
+
+		// 4. КНОПКИ И ТЕКСТ НА НИХ
 		menuItems = new FlxTypedGroup<FlxSprite>();
 		add(menuItems);
 
 		menuTexts = new FlxTypedGroup<FlxText>();
 		add(menuTexts);
 
-		var startX:Float = 85;
-		var startY:Float = 345;
-		var spacingX:Float = 230;
-		var spacingY:Float = 85;
+		var startX:Float = 110;
+		var startY:Float = 365;
+		var spacingX:Float = 215;
+		var spacingY:Float = 80;
 
 		for (i in 0...optionShit.length)
 		{
@@ -88,7 +112,11 @@ class MainMenuState extends MusicBeatState
 			var btn:FlxSprite = new FlxSprite(posX, posY);
 
 			if (optionShit[i] == 'telegram')
+			{
 				btn.loadGraphic(Paths.image('mainmenu/btn_telegram'));
+				btn.x += 5;
+				btn.y -= 4;
+			}
 			else
 				btn.loadGraphic(Paths.image('mainmenu/button_base'));
 
@@ -104,8 +132,8 @@ class MainMenuState extends MusicBeatState
 			menuTexts.add(label);
 		}
 
-		// 4. ВТОРАЯ КРУГЛАЯ КНОПКА (ГЛОБУС)
-		webButton = new FlxSprite(startX + spacingX + 95, startY + (2 * spacingY));
+		// 5. ВТОРАЯ КРУГЛАЯ КНОПКА (ГЛОБУС)
+		webButton = new FlxSprite(startX + spacingX + 100, startY + (2 * spacingY) - 4);
 		webButton.loadGraphic(Paths.image('mainmenu/btn_web'));
 		webButton.antialiasing = ClientPrefs.data.antialiasing;
 		add(webButton);
@@ -127,6 +155,10 @@ class MainMenuState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
+		// Обновление счётчика времени в реальном времени
+		FlxG.save.data.playTime += elapsed;
+		timeText.text = "TIME: " + formatPlayTime(FlxG.save.data.playTime);
+
 		if (FlxG.sound.music.volume < 0.8)
 			FlxG.sound.music.volume = Math.min(FlxG.sound.music.volume + 0.5 * elapsed, 0.8);
 
@@ -171,6 +203,7 @@ class MainMenuState extends MusicBeatState
 
 			if (controls.BACK)
 			{
+				FlxG.save.flush(); // Сохраняем время перед выходом
 				selectedSomethin = true;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
 				MusicBeatState.switchState(new TitleState());
@@ -182,6 +215,7 @@ class MainMenuState extends MusicBeatState
 			}
 			else if (controls.justPressed('debug_1') || touchPad.buttonE.justPressed)
 			{
+				FlxG.save.flush();
 				selectedSomethin = true;
 				MusicBeatState.switchState(new MasterEditorMenu());
 			}
@@ -190,8 +224,24 @@ class MainMenuState extends MusicBeatState
 		super.update(elapsed);
 	}
 
+	// Перевод секунд в формат ЧЧ:ММ:СС
+	function formatPlayTime(totalSeconds:Float):String
+	{
+		var secs:Int = Math.floor(totalSeconds);
+		var hours:Int = Math.floor(secs / 3600);
+		var mins:Int = Math.floor((secs % 3600) / 60);
+		var remSecs:Int = secs % 60;
+
+		var hStr:String = (hours < 10 ? "0" : "") + hours;
+		var mStr:String = (mins < 10 ? "0" : "") + mins;
+		var sStr:String = (remSecs < 10 ? "0" : "") + remSecs;
+
+		return '$hStr:$mStr:$sStr';
+	}
+
 	function selectCurrentItem()
 	{
+		FlxG.save.flush(); // Сохраняем время перед переходом в другой экран
 		FlxG.sound.play(Paths.sound('confirmMenu'));
 		selectedSomethin = true;
 
