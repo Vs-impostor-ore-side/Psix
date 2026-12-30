@@ -155,8 +155,7 @@ class MainMenuState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
-		// Обновление счётчика времени в реальном времени
-		FlxG.save.data.playTime += elapsed;
+		// Обновление текста таймера (само время уже считается в MusicBeatState)
 		timeText.text = "TIME: " + formatPlayTime(FlxG.save.data.playTime);
 
 		if (FlxG.sound.music.volume < 0.8)
