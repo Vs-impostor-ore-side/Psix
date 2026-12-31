@@ -2429,6 +2429,27 @@ class PlayState extends MusicBeatState
 		}
 	}
 
+	function showBeansPopup(earned:Int)
+	{
+		var box:FlxSprite = new FlxSprite(FlxG.width + 20, 40).makeGraphic(280, 75, 0xCC1A1A1A);
+		box.cameras = [camOther];
+		add(box);
+
+		var icon:FlxSprite = new FlxSprite(box.x + 12, box.y + 6).loadGraphic(Paths.image('mainmenu/bean'));
+		icon.antialiasing = ClientPrefs.data.antialiasing;
+		icon.cameras = [camOther];
+		add(icon);
+
+		var txt:FlxText = new FlxText(icon.x + icon.width + 12, box.y + 16, 190, "+" + earned, 36);
+		txt.setFormat(Paths.font("AmaticSC-Regular.ttf"), 36, FlxColor.YELLOW, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		txt.borderSize = 2;
+		txt.cameras = [camOther];
+		add(txt);
+
+		FlxTween.tween(box, {x: FlxG.width - 300}, 0.4, {ease: FlxEase.backOut});
+		FlxTween.tween(icon, {x: FlxG.width - 288}, 0.4, {ease: FlxEase.backOut});
+		FlxTween.tween(txt, {x: FlxG.width - 212}, 0.4, {ease: FlxEase.backOut});
+	}
 
 	public var transitioning = false;
 	public function endSong()
@@ -2452,13 +2473,18 @@ class PlayState extends MusicBeatState
 				return false;
 			}
 		}
-		
-				if (!cpuControlled && !practiceMode)
+
+				if (!cpuControlled && !practiceMode && songScore > 0)
 		{
 			if (FlxG.save.data.beans == null) FlxG.save.data.beans = 0;
-			var earnedBeans:Int = Math.floor(songHits / 2);
-			FlxG.save.data.beans += earnedBeans;
-			FlxG.save.flush();
+
+			var earnedBeans:Int = Math.floor(songScore / 200);
+			if (earnedBeans > 0)
+			{
+				FlxG.save.data.beans += earnedBeans;
+				FlxG.save.flush();
+				showBeansPopup(earnedBeans);
+			}
 		}
 
 		timeBar.visible = false;
