@@ -16,6 +16,9 @@ class MainMenuState extends MusicBeatState
 	var menuItems:FlxTypedGroup<FlxSprite>;
 	var menuTexts:FlxTypedGroup<FlxText>;
 
+	var floatingCrew:FlxTypedGroup<FlxSprite>;
+	var crewList:Array<String> = [];
+
 	var optionShit:Array<String> = [
 		'story_mode', 'credits',
 		'freeplay',   'settings',
@@ -32,12 +35,9 @@ class MainMenuState extends MusicBeatState
 	var selectedSomethin:Bool = false;
 	var buttonFont:String = "AmaticSC-Regular.ttf";
 
-	// Элементы верхней правой панели
 	var timeText:FlxText;
 	var beansText:FlxText;
 	var beanIcon:FlxSprite;
-
-	// Таймер для редкого обновления текста времени (12 раз в секунду)
 	var timeUpdateTimer:Float = 0;
 
 	override function create()
@@ -58,7 +58,6 @@ class MainMenuState extends MusicBeatState
 		if (FlxG.save.data.beans == null) FlxG.save.data.beans = 0;
 		if (FlxG.save.data.playTime == null) FlxG.save.data.playTime = 0.0;
 
-		// 1. ТРЁХСЛОЙНЫЙ ПАРАЛЛАКС-КОСМОС В ИЛЛЮМИНАТОРЕ (повтор только по X для экономии памяти)
 		var starsBack:FlxBackdrop = new FlxBackdrop(Paths.image('mainmenu/stars_back'), X);
 		starsBack.velocity.set(-10, 0);
 		add(starsBack);
@@ -67,18 +66,39 @@ class MainMenuState extends MusicBeatState
 		starsMid.velocity.set(-22, 0);
 		add(starsMid);
 
+		floatingCrew = new FlxTypedGroup<FlxSprite>();
+		add(floatingCrew);
+
+		for (asset in openfl.utils.Assets.list(IMAGE))
+		{
+			if (asset.indexOf('images/mainmenu/crew/') != -1 && asset.toLowerCase().endsWith('.png'))
+			{
+				var fileName:String = asset.split('/').pop();
+				crewList.push(fileName.substr(0, fileName.length - 4));
+			}
+		}
+
+		if (crewList.length > 0)
+		{
+			for (i in 0...3)
+			{
+				var crew:FlxSprite = new FlxSprite();
+				crew.antialiasing = ClientPrefs.data.antialiasing;
+				resetCrewmate(crew, true);
+				floatingCrew.add(crew);
+			}
+		}
+
 		var starsFront:FlxBackdrop = new FlxBackdrop(Paths.image('mainmenu/stars_front'), X);
 		starsFront.velocity.set(-40, 0);
 		add(starsFront);
 
-		// 2. ФОН С ПРОЗРАЧНЫМ ИЛЛЮМИНАТОРОМ
 		var bgPanel:FlxSprite = new FlxSprite(0, 0).loadGraphic(Paths.image('mainmenu/bg_panel'));
 		bgPanel.setGraphicSize(FlxG.width, FlxG.height);
 		bgPanel.updateHitbox();
 		bgPanel.antialiasing = ClientPrefs.data.antialiasing;
 		add(bgPanel);
 
-		// 3. ВЕРХНЯЯ ПРАВАЯ ПЛАШКА: ВРЕМЯ В ИГРЕ И ВАЛЮТА (по центру плашки)
 		timeText = new FlxText(635, 136, 350, "TIME: " + formatPlayTime(FlxG.save.data.playTime), 36);
 		timeText.setFormat(Paths.font(buttonFont), 36, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		timeText.borderSize = 2;
@@ -93,7 +113,6 @@ class MainMenuState extends MusicBeatState
 		beansText.borderSize = 2;
 		add(beansText);
 
-		// 4. КНОПКИ И ТЕКСТ НА НИХ
 		menuItems = new FlxTypedGroup<FlxSprite>();
 		add(menuItems);
 
@@ -135,13 +154,11 @@ class MainMenuState extends MusicBeatState
 			menuTexts.add(label);
 		}
 
-		// 5. ВТОРАЯ КРУГЛАЯ КНОПКА (ГЛОБУС)
 		webButton = new FlxSprite(startX + spacingX + 100, startY + (2 * spacingY) - 4);
 		webButton.loadGraphic(Paths.image('mainmenu/btn_web'));
 		webButton.antialiasing = ClientPrefs.data.antialiasing;
 		add(webButton);
 
-		// Версия движка и FNF
 		var psychVer:FlxText = new FlxText(12, FlxG.height - 44, 0, "Psych Engine v" + psychEngineVersion, 12);
 		psychVer.scrollFactor.set();
 		psychVer.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
@@ -155,10 +172,32 @@ class MainMenuState extends MusicBeatState
 		changeItem(0);
 		addTouchPad('NONE', 'E');
 	}
+	function resetCrewmate(crew:FlxSprite, initial:Bool = false)
+	{
+		if (crewList.length == 0) return;
 
+		var randomName:String = crewList[FlxG.random.int(0, crewList.length - 1)];
+		crew.loadGraphic(Paths.image('mainmenu/crew/' + randomName));
+		crew.updateHitbox();
+
+		crew.x = initial ? FlxG.random.float(600, 1250) : FlxG.random.float(1260, 1550);
+		crew.y = FlxG.random.float(300, 530);
+
+		crew.velocity.x = FlxG.random.float(-55, -25);
+		crew.velocity.y = FlxG.random.float(-6, 6);
+		crew.angularVelocity = FlxG.random.float(-35, 35);
+
+		var sc:Float = FlxG.random.float(0.75, 1.15);
+		crew.scale.set(sc, sc);
+	}
 	override function update(elapsed:Float)
 	{
-		// Проверка и обновление таймера 12 раз в секунду
+		for (crew in floatingCrew)
+		{
+			if (crew.x < 520)
+				resetCrewmate(crew, false);
+		}
+
 		timeUpdateTimer += elapsed;
 		if (timeUpdateTimer >= (1.0 / 12.0))
 		{
