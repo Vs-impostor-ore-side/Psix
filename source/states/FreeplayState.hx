@@ -129,7 +129,7 @@ class FreeplayState extends MusicBeatState
 		dividerLine.antialiasing = ClientPrefs.data.antialiasing;
 		add(dividerLine);
 
-		charRender = new FlxSprite().loadGraphic(Paths.image('freeplay/fonsprite'));
+		charRender = new FlxSprite(620, 100).loadGraphic(Paths.image('freeplay/fonsprite'));
 		charRender.antialiasing = ClientPrefs.data.antialiasing;
 		add(charRender);
 
@@ -505,6 +505,8 @@ class FreeplayState extends MusicBeatState
 		else
 			charRender.loadGraphic(Paths.image('freeplay/fonsprite'));
 
+		charRender.setPosition(620, 100);
+
 		var newColor:Int = songs[curSelected].color;
 		if(newColor != intendedColor)
 		{
@@ -568,7 +570,7 @@ class FreeplayState extends MusicBeatState
 			box.y = startY + ((i - lerpSelected) * spacingY);
 
 			icon.x = box.x + 35;
-			icon.y = box.y + (box.height - icon.height) / 2;
+			icon.y = box.y + (box.height - icon.height) / 2 - 12;
 
 			text.x = icon.x + icon.width + 20;
 			text.y = box.y + (box.height - text.height) / 2;
