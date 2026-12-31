@@ -2452,6 +2452,14 @@ class PlayState extends MusicBeatState
 				return false;
 			}
 		}
+		
+				if (!cpuControlled && !practiceMode)
+		{
+			if (FlxG.save.data.beans == null) FlxG.save.data.beans = 0;
+			var earnedBeans:Int = Math.floor(songHits / 2);
+			FlxG.save.data.beans += earnedBeans;
+			FlxG.save.flush();
+		}
 
 		timeBar.visible = false;
 		timeTxt.visible = false;
