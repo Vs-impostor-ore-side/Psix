@@ -2431,6 +2431,8 @@ class PlayState extends MusicBeatState
 
 	function showBeansPopup(earned:Int)
 	{
+		FlxG.sound.play(Paths.sound('confirmMenu'));
+
 		var box:FlxSprite = new FlxSprite(FlxG.width + 20, 40).makeGraphic(280, 75, 0xCC1A1A1A);
 		box.cameras = [camOther];
 		add(box);
@@ -2446,11 +2448,21 @@ class PlayState extends MusicBeatState
 		txt.cameras = [camOther];
 		add(txt);
 
+		// Плавный выезд плашки на экран
 		FlxTween.tween(box, {x: FlxG.width - 300}, 0.4, {ease: FlxEase.backOut});
 		FlxTween.tween(icon, {x: FlxG.width - 288}, 0.4, {ease: FlxEase.backOut});
 		FlxTween.tween(txt, {x: FlxG.width - 212}, 0.4, {ease: FlxEase.backOut});
+
+		// Через 1.7 секунды плавно уезжает обратно за правый край
+		new FlxTimer().start(1.7, function(tmr:FlxTimer)
+		{
+			FlxTween.tween(box, {x: FlxG.width + 20}, 0.35, {ease: FlxEase.backIn});
+			FlxTween.tween(icon, {x: FlxG.width + 32}, 0.35, {ease: FlxEase.backIn});
+			FlxTween.tween(txt, {x: FlxG.width + 108}, 0.35, {ease: FlxEase.backIn});
+		});
 	}
 
+	var beansShown:Bool = false;
 	public var transitioning = false;
 	public function endSong()
 	{
@@ -2473,6 +2485,39 @@ class PlayState extends MusicBeatState
 				return false;
 			}
 		}
+
+		if (!beansShown && !cpuControlled && !practiceMode && songScore > 0)
+		{
+			beansShown = true;
+			if (FlxG.save.data.beans == null) FlxG.save.data.beans = 0;
+
+			var earnedBeans:Int = Math.floor(songScore / 200);
+			if (earnedBeans > 0)
+			{
+				FlxG.save.data.beans += earnedBeans;
+				FlxG.save.flush();
+				showBeansPopup(earnedBeans);
+
+				timeBar.visible = false;
+				timeTxt.visible = false;
+				canPause = false;
+				endingSong = true;
+
+				new FlxTimer().start(2.2, function(tmr:FlxTimer)
+				{
+					endSong();
+				});
+				return false;
+			}
+		}
+
+		timeBar.visible = false;
+		timeTxt.visible = false;
+		canPause = false;
+		endingSong = true;
+		camZooming = false;
+		inCutscene = false;
+
 
 				if (!cpuControlled && !practiceMode && songScore > 0)
 		{
