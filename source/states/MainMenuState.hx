@@ -80,7 +80,7 @@ class MainMenuState extends MusicBeatState
 
 		if (crewList.length > 0)
 		{
-			for (i in 0...3)
+			for (i in 0...4)
 			{
 				var crew:FlxSprite = new FlxSprite();
 				crew.antialiasing = ClientPrefs.data.antialiasing;
@@ -180,21 +180,44 @@ class MainMenuState extends MusicBeatState
 		crew.loadGraphic(Paths.image('mainmenu/crew/' + randomName));
 		crew.updateHitbox();
 
-		crew.x = initial ? FlxG.random.float(600, 1250) : FlxG.random.float(1260, 1550);
-		crew.y = FlxG.random.float(300, 530);
-
-		crew.velocity.x = FlxG.random.float(-55, -25);
-		crew.velocity.y = FlxG.random.float(-6, 6);
-		crew.angularVelocity = FlxG.random.float(-35, 35);
-
-		var sc:Float = FlxG.random.float(0.75, 1.15);
+		var sc:Float = FlxG.random.float(0.65, 1.0);
 		crew.scale.set(sc, sc);
+		crew.angularVelocity = FlxG.random.float(-60, 60);
+
+		var side:Int = FlxG.random.int(0, 3);
+		switch (side)
+		{
+			case 0: // Слева -> летит вправо
+				crew.x = FlxG.random.float(340, 400);
+				crew.y = FlxG.random.float(290, 560);
+				crew.velocity.x = FlxG.random.float(85, 150);
+				crew.velocity.y = FlxG.random.float(-25, 25);
+
+			case 1: // Справа -> летит влево
+				crew.x = FlxG.random.float(1320, 1420);
+				crew.y = FlxG.random.float(290, 560);
+				crew.velocity.x = FlxG.random.float(-150, -85);
+				crew.velocity.y = FlxG.random.float(-25, 25);
+
+			case 2: // Сверху -> летит вниз
+				crew.x = FlxG.random.float(580, 1180);
+				crew.y = FlxG.random.float(100, 150);
+				crew.velocity.x = FlxG.random.float(-35, 35);
+				crew.velocity.y = FlxG.random.float(75, 130);
+
+			case 3: // Снизу -> летит вверх
+				crew.x = FlxG.random.float(580, 1180);
+				crew.y = FlxG.random.float(700, 760);
+				crew.velocity.x = FlxG.random.float(-35, 35);
+				crew.velocity.y = FlxG.random.float(-130, -75);
+		}
 	}
+
 	override function update(elapsed:Float)
 	{
 		for (crew in floatingCrew)
 		{
-			if (crew.x < 520)
+			if (crew.x < 300 || crew.x > 1460 || crew.y < 70 || crew.y > 790)
 				resetCrewmate(crew, false);
 		}
 
