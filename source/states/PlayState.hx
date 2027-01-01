@@ -2520,7 +2520,7 @@ class PlayState extends MusicBeatState
 		camZooming = false;
 		inCutscene = false;
 
-		if (SONG.validScore)
+		if (true)
 
 				if (!cpuControlled && !practiceMode && songScore > 0)
 		{
