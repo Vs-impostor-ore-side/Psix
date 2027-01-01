@@ -1597,31 +1597,28 @@ class PlayState extends MusicBeatState
 
 			strumLineNotes.add(babyArrow);
 			babyArrow.playerPosition();
-			if (MobileData.mode == 4) // Режим V-Slice
+		    if (MobileData.mode == 4) // Режим V-Slice
 			{
-				if (player == 1) // Стрелки игрока (разнесены по краям)
+				if (player == 1) // Стрелки игрока
 				{
 					switch (i)
 					{
-						case 0: babyArrow.x = 54;
-						case 1: babyArrow.x = 224;
-						case 2: babyArrow.x = FlxG.width - 336;
-						case 3: babyArrow.x = FlxG.width - 166;
+						case 0: babyArrow.x = 120;
+						case 1: babyArrow.x = 275;
+						case 2: babyArrow.x = FlxG.width - 415;
+						case 3: babyArrow.x = FlxG.width - 260;
 					}
-					babyArrow.y = ClientPrefs.data.downScroll ? (FlxG.height - 180) : 115;
+					babyArrow.y = ClientPrefs.data.downScroll ? (FlxG.height - 175) : 115;
 				}
-				else // Стрелки противника (маленькие, слева сверху)
+				else // Стрелки противника (слева на уровне хелсбара)
 				{
-					babyArrow.setGraphicSize(Std.int(babyArrow.width * 0.55));
+					babyArrow.setGraphicSize(Std.int(babyArrow.width * 0.45));
 					babyArrow.updateHitbox();
-					babyArrow.x = 45 + (i * 65);
-					babyArrow.y = 15;
-					babyArrow.alpha = 0.7;
+					babyArrow.x = 120 + (i * 55);
+					babyArrow.y = 65;
+					babyArrow.alpha = 0.85;
 				}
 			}
-		}
-	}
-
 	override function openSubState(SubState:FlxSubState)
 	{
 		stagesFunc(function(stage:BaseStage) stage.openSubState(SubState));
