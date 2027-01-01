@@ -2429,7 +2429,7 @@ class PlayState extends MusicBeatState
 		}
 	}
 
-	function showBeansPopup(earned:Int)
+			function showBeansPopup(earned:Int)
 	{
 		FlxG.sound.play(Paths.sound('confirmMenu'));
 
@@ -2448,12 +2448,10 @@ class PlayState extends MusicBeatState
 		txt.cameras = [camOther];
 		add(txt);
 
-		// Плавный выезд плашки на экран
 		FlxTween.tween(box, {x: FlxG.width - 300}, 0.4, {ease: FlxEase.backOut});
 		FlxTween.tween(icon, {x: FlxG.width - 288}, 0.4, {ease: FlxEase.backOut});
 		FlxTween.tween(txt, {x: FlxG.width - 212}, 0.4, {ease: FlxEase.backOut});
 
-		// Через 1.7 секунды плавно уезжает обратно за правый край
 		new FlxTimer().start(1.7, function(tmr:FlxTimer)
 		{
 			FlxTween.tween(box, {x: FlxG.width + 20}, 0.35, {ease: FlxEase.backIn});
@@ -2463,11 +2461,13 @@ class PlayState extends MusicBeatState
 	}
 
 	var beansShown:Bool = false;
+	var waitingForBeans:Bool = false;
 	public var transitioning = false;
 	public function endSong()
 	{
+		if (waitingForBeans) return false;
+
 		mobileControls.instance.visible = #if !android touchPad.visible = #end false;
-		//Should kill you if you tried to cheat
 		if(!startingSong)
 		{
 			notes.forEachAlive(function(daNote:Note)
@@ -2494,6 +2494,7 @@ class PlayState extends MusicBeatState
 			var earnedBeans:Int = Math.floor(songScore / 200);
 			if (earnedBeans > 0)
 			{
+				waitingForBeans = true;
 				FlxG.save.data.beans += earnedBeans;
 				FlxG.save.flush();
 				showBeansPopup(earnedBeans);
@@ -2505,6 +2506,7 @@ class PlayState extends MusicBeatState
 
 				new FlxTimer().start(2.2, function(tmr:FlxTimer)
 				{
+					waitingForBeans = false;
 					endSong();
 				});
 				return false;
@@ -2518,6 +2520,7 @@ class PlayState extends MusicBeatState
 		camZooming = false;
 		inCutscene = false;
 
+		if (SONG.validScore)
 
 				if (!cpuControlled && !practiceMode && songScore > 0)
 		{
