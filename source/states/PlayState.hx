@@ -1619,6 +1619,9 @@ class PlayState extends MusicBeatState
 					babyArrow.alpha = 0.85;
 				}
 			}
+		}
+	}
+
 	override function openSubState(SubState:FlxSubState)
 	{
 		stagesFunc(function(stage:BaseStage) stage.openSubState(SubState));
