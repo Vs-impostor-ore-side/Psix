@@ -65,25 +65,26 @@ class Hitbox extends MobileInputManager implements IMobileControls
 			if (Std.isOfType(field, TouchButton))
 				storedButtonsIDs.set(button, Reflect.getProperty(field, 'IDs'));
 		}
-
-		if (MobileData.mode == 4)
+				if (MobileData.mode == 4)
 		{
-			var btnSize:Int = 160;
-			var yPos:Float = ClientPrefs.data.downScroll ? (FlxG.height - 200) : 95;
+			var btnWidth:Int = 155;
+			var btnHeight:Int = Std.int(FlxG.height * 0.45);
+			var yPos:Float = ClientPrefs.data.downScroll ? (FlxG.height - btnHeight - 10) : 95;
 
-			add(buttonLeft = createHint(30, yPos, btnSize, btnSize, 0xFFC24B99));
-			add(buttonDown = createHint(200, yPos, btnSize, btnSize, 0xFF00FFFF));
-			add(buttonUp = createHint(FlxG.width - 360, yPos, btnSize, btnSize, 0xFF12FA05));
-			add(buttonRight = createHint(FlxG.width - 190, yPos, btnSize, btnSize, 0xFFF9393F));
+			add(buttonLeft = createHint(98, yPos, btnWidth, btnHeight, 0xFFC24B99));
+			add(buttonDown = createHint(253, yPos, btnWidth, btnHeight, 0xFF00FFFF));
+			add(buttonUp = createHint(FlxG.width - 437, yPos, btnWidth, btnHeight, 0xFF12FA05));
+			add(buttonRight = createHint(FlxG.width - 282, yPos, btnWidth, btnHeight, 0xFFF9393F));
 
 			if (extraMode == SINGLE)
-				add(buttonExtra = createHint((FlxG.width / 2) - 75, yPos, 150, 150, 0xFF0066FF));
+				add(buttonExtra = createHint((FlxG.width / 2) - 75, yPos, 150, btnHeight, 0xFF0066FF));
 			else if (extraMode == DOUBLE)
 			{
-				add(buttonExtra = createHint((FlxG.width / 2) - 160, yPos, 150, 150, 0xFF0066FF));
-				add(buttonExtra2 = createHint((FlxG.width / 2) + 10, yPos, 150, 150, 0xA6FF00));
+				add(buttonExtra = createHint((FlxG.width / 2) - 160, yPos, 150, btnHeight, 0xFF0066FF));
+				add(buttonExtra2 = createHint((FlxG.width / 2) + 10, yPos, 150, btnHeight, 0xA6FF00));
 			}
 		}
+
 		else
 		{
 			switch (extraMode)
