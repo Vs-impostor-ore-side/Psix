@@ -1585,7 +1585,7 @@ class PlayState extends MusicBeatState
 				playerStrums.add(babyArrow);
 			else
 			{
-				if(ClientPrefs.data.middleScroll)
+				if(ClientPrefs.data.middleScroll && MobileData.mode != 4)
 				{
 					babyArrow.x += 310;
 					if(i > 1) { //Up and Right
@@ -1597,6 +1597,28 @@ class PlayState extends MusicBeatState
 
 			strumLineNotes.add(babyArrow);
 			babyArrow.playerPosition();
+			if (MobileData.mode == 4) // Режим V-Slice
+			{
+				if (player == 1) // Стрелки игрока (разнесены по краям)
+				{
+					switch (i)
+					{
+						case 0: babyArrow.x = 54;
+						case 1: babyArrow.x = 224;
+						case 2: babyArrow.x = FlxG.width - 336;
+						case 3: babyArrow.x = FlxG.width - 166;
+					}
+					babyArrow.y = ClientPrefs.data.downScroll ? (FlxG.height - 180) : 115;
+				}
+				else // Стрелки противника (маленькие, слева сверху)
+				{
+					babyArrow.setGraphicSize(Std.int(babyArrow.width * 0.55));
+					babyArrow.updateHitbox();
+					babyArrow.x = 45 + (i * 65);
+					babyArrow.y = 15;
+					babyArrow.alpha = 0.7;
+				}
+			}
 		}
 	}
 
