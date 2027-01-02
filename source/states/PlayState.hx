@@ -1603,8 +1603,8 @@ class PlayState extends MusicBeatState
 				{
 					switch (i)
 					{
-						case 0: babyArrow.x = 120;
-						case 1: babyArrow.x = 275;
+						case 0: babyArrow.x = 225;
+						case 1: babyArrow.x = 415;
 						case 2: babyArrow.x = FlxG.width - 415;
 						case 3: babyArrow.x = FlxG.width - 260;
 					}
