@@ -1605,8 +1605,8 @@ class PlayState extends MusicBeatState
 					{
 						case 0: babyArrow.x = 225;
 						case 1: babyArrow.x = 415;
-						case 2: babyArrow.x = FlxG.width - 415;
-						case 3: babyArrow.x = FlxG.width - 260;
+						case 2: babyArrow.x = 680;
+						case 3: babyArrow.x = 870;
 					}
 					babyArrow.y = ClientPrefs.data.downScroll ? (FlxG.height - 175) : 115;
 				}
