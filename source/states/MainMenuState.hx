@@ -263,7 +263,7 @@ class MainMenuState extends MusicBeatState
 					webButton.scale.set(1.08, 1.08);
 					webButton.color = FlxColor.WHITE;
 					if (FlxG.mouse.justPressed)
-						CoolUtil.browserLoad('https://ваш-сайт.com');
+						CoolUtil.browserLoad('https://vs-impostor-ore-side.github.io/Vs-impostor-ore-side/');
 				}
 				else
 				{
@@ -345,7 +345,7 @@ class MainMenuState extends MusicBeatState
 					item.visible = true;
 					txt.visible = true;
 				case 'telegram':
-					CoolUtil.browserLoad('https://t.me');
+					CoolUtil.browserLoad('https://t.me/vsimpostor88');
 					selectedSomethin = false;
 					item.visible = true;
 			}
