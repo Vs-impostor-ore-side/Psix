@@ -39,12 +39,38 @@ jobs:
         with:
           haxe-version: ${{ env.HAXE_VERSION }}
 
+      - name: Cache Haxe & Build Files
+        id: cache-haxe
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/haxelib
+            ~/.hxcpp_cache
+            export
+          key: ${{ runner.os }}-${{ inputs.name }}-haxe-${{ hashFiles('setup/**') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ inputs.name }}-haxe-
+
+      - name: Cache Android NDK & Gradle
+        if: inputs.name == 'Android'
+        id: cache-android
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            ~/ndk
+          key: ${{ runner.os }}-android-ndk-r27c-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-android-ndk-r27c-gradle-
+
       - name: Setup Android NDK
         if: inputs.name == 'Android'
         id: setup-ndk
         uses: nttld/setup-ndk@main
         with:
           ndk-version: r27c
+          link-to-sdk: false
           add-to-path: false
 
       - name: Install libVLC
@@ -52,6 +78,7 @@ jobs:
         run: sudo apt install libvlc-dev libvlccore-dev
 
       - name: Install Libraries
+        if: steps.cache-haxe.outputs.cache-hit != 'true'
         run: ${{ inputs.setupCommand }}
 
       - name: Configure Android
