@@ -67,14 +67,14 @@ class Hitbox extends MobileInputManager implements IMobileControls
 		}
 				if (MobileData.mode == 4)
 		{
-			var btnWidth:Int = 155;
-			var btnHeight:Int = Std.int(FlxG.height * 0.45);
+			var btnWidth:Int = 190;
+			var btnHeight:Int = Std.int(FlxG.height * 0.48); // До уровня синей точки над БФ
 			var yPos:Float = ClientPrefs.data.downScroll ? (FlxG.height - btnHeight - 10) : 95;
 
-			add(buttonLeft = createHint(98, yPos, btnWidth, btnHeight, 0xFFC24B99));
-			add(buttonDown = createHint(253, yPos, btnWidth, btnHeight, 0xFF00FFFF));
-			add(buttonUp = createHint(FlxG.width - 437, yPos, btnWidth, btnHeight, 0xFF12FA05));
-			add(buttonRight = createHint(FlxG.width - 282, yPos, btnWidth, btnHeight, 0xFFF9393F));
+			add(buttonLeft = createHint(185, yPos, btnWidth, btnHeight, 0xFFC24B99));
+			add(buttonDown = createHint(375, yPos, btnWidth, btnHeight, 0xFF00FFFF));
+			add(buttonUp = createHint(FlxG.width - 585, yPos, btnWidth, btnHeight, 0xFF12FA05));
+			add(buttonRight = createHint(FlxG.width - 395, yPos, btnWidth, btnHeight, 0xFFF9393F));
 
 			if (extraMode == SINGLE)
 				add(buttonExtra = createHint((FlxG.width / 2) - 75, yPos, 150, btnHeight, 0xFF0066FF));
